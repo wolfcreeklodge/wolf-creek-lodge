@@ -1,23 +1,25 @@
-// STUB FILE - Created 2026-05-26 to unblock build after disk loss.
-// Original was uncommitted on Pintea-Ubuntu. See MIGRATION-NOTES.md.
+// Renders the photo hero. The class names below are a contract with the
+// `.hero--photo` block in globals.css, which supplies the absolute-positioned
+// image, the scrim (::after), and the light-on-dark overrides for h1,
+// .hero-tagline, .hero-location and .hero-rating. Do not rename them.
 
 import Image from 'next/image';
 
-export default function PhotoHero({ photo, children }) {
+export default function PhotoHero({ photo, children, compact = false }) {
   return (
-    <section className="photo-hero">
+    <section className={`hero--photo${compact ? ' hero--compact' : ''}`}>
       {photo && (
         <Image
+          className="hero-image"
           src={photo.src}
           alt={photo.alt}
           width={photo.width}
           height={photo.height}
           priority
           sizes="100vw"
-          style={{ width: '100%', height: 'auto', objectFit: 'cover' }}
         />
       )}
-      <div className="photo-hero__overlay">
+      <div className="hero-content">
         {children}
       </div>
     </section>
