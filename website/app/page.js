@@ -74,12 +74,15 @@ function PropertyCard({ listing, photo }) {
           <Link href={`/listings/${listing.id}`} className="btn btn--secondary btn--small">
             Details
           </Link>
-          <a
-            href={`mailto:wolfcreeklodge@outlook.com?subject=Booking Inquiry: ${encodeURIComponent(listing.title)}`}
+          {/* Into the request form, which checks the dates live, rather than a
+              mailto that leaves the guest guessing what is free. */}
+          <Link
+            href={`/listings/${listing.id}#request-dates`}
             className="btn btn--primary btn--small"
+            data-umami-event="check-dates" data-umami-event-placement="home-card"
           >
-            Email to Book
-          </a>
+            Check Dates
+          </Link>
         </div>
       </div>
     </div>
@@ -200,17 +203,16 @@ export default async function Home() {
                 <StarRating rating={retreat.reviews.rating} count={retreat.reviews.count} />
               </div>
               <div className="card-actions">
-                <Link href={`/listings/${retreat.id}`} className="btn btn--primary">
+                <Link href={`/listings/${retreat.id}`} className="btn btn--secondary">
                   View Details
                 </Link>
-                <a
-                  href={`mailto:wolfcreeklodge@outlook.com?subject=${encodeURIComponent(
-                    `Booking inquiry: ${retreat.title}`
-                  )}`}
+                <Link
+                  href={`/listings/${retreat.id}#request-dates`}
                   className="btn btn--primary"
+                  data-umami-event="check-dates" data-umami-event-placement="home-featured"
                 >
-                  Email to Book
-                </a>
+                  Check Dates
+                </Link>
               </div>
             </div>
           </div>
