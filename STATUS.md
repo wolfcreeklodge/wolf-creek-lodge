@@ -1,8 +1,8 @@
 # Wolf Creek Lodge - implementation status
 
-**Last updated:** 2026-11-23: **arrival link mailed automatically 48 hours before check-in**
-(migration 10; built and tested, switched OFF until `ARRIVAL_EMAILS_ENABLED=true`; see "Arrival
-details"). Previous: 2026-10-11, end of day:
+**Last updated:** 2026-11-30: **arrival email is a manual CRM button, with a reminder to the owner
+72 hours before each check-in** (migration 12; see "Arrival details"). EV outlet advertised
+(migration 11). Previous: 2026-10-11, end of day:
 - **Booking request form live,** with email sent through the lodge's Outlook mailbox.
 - **The /contact form, which had never sent anything, fixed.**
 - **Prices labelled before tax everywhere,** and the WA tax rates researched (10.4%, task 000).
@@ -289,6 +289,7 @@ Applied automatically on first compose-up via `/docker-entrypoint-initdb.d/`:
 | `database/08-calendar-blocks.sql` | `reservations.is_calendar_block`; `effective_blocks()`; `stay_is_available()` and the cross-property trigger rebuilt on it. Additive, idempotent | **yes, 2026-09-28** |
 | `database/10-arrival-emails.sql` | `outbound_emails.reservation_id` + unique `(reservation_id, kind)`; kinds `arrival_details`, `owner_arrival_manual`; `reservation_arrival_at()`, `queue_arrival_emails()`. Additive, idempotent | **yes, 2026-11-23** |
 | `database/11-ev-charging.sql` | EV charging (NEMA 14-50, free, bring your cable) added to every property's `amenities` and `highlights`. Idempotent | **yes, 2026-11-30** |
+| `database/12-arrival-manual.sql` | Drops `queue_arrival_emails()`; adds `owner_arrival_reminder`, `arrival_email_mailable()`, `arrival_payload()`, `queue_arrival_reminders()`; once-only index for reminders. Idempotent | **yes, 2026-11-30** |
 
 **08, in one paragraph.** Airbnb links the three listings: a booked unit shows "Not available" on
 the Retreat, a booked Retreat shows it on both units. The iCal import stored those mirrors as
@@ -453,25 +454,30 @@ unguessable URL per reservation, using the same pattern as `properties.ical_expo
 Verified 2026-08-25 against a temporary reservation, since removed: valid token 200, unknown token
 404, cancelled reservation 404.
 
-### Automatic arrival email (2026-11-23)
+### Sending the arrival email: manual, with a 72-hour reminder (2026-11-30)
 
-`email-send` calls `queue_arrival_emails()` (`database/10-arrival-emails.sql`) on every 30-second
-loop when **`ARRIVAL_EMAILS_ENABLED=true`** (default `false`: nothing goes out until it is set in
-`.env` and the container is recreated). For each `confirmed`, non-block reservation whose arrival
-(check-in date + `house_rules.checkIn.start`, Pacific; 15:00 if unparseable) is 48 hours away or
-less and not yet past, it queues exactly one outbox row:
+The automatic guest mailing from migration 10 was never switched on and is gone (migration 12
+drops `queue_arrival_emails()`). Sending is now a **manual step**:
 
-- **`arrival_details`** to the guest, with the `/arrival/{token}` link, when the guest has a real
-  address.
-- **`owner_arrival_manual`** to `site_config.contact_email` when they do not (no address, or an
-  airbnb/vrbo/homeaway/booking.com relay that would strip the link). It carries a ready-to-paste
-  message for the platform thread. **As of 2026-11-23 that is 8 of the 9 upcoming stays,** all
-  Airbnb; only the direct Feb 2027 booking gets the guest mail.
+- **CRM button.** The reservation page (`/reservations/:id`) has an "Arrival details" panel: the
+  link with a Copy button, a **Send arrival email** button (`POST /api/reservations/:id/arrival-email`,
+  queues `arrival_details` to the guest), and the history of arrival mail for that stay. Pressing
+  it again asks first, then sends another copy. Hidden when the guest has no usable address
+  (`arrival_email_mailable()`: none, or an airbnb/vrbo/homeaway/booking.com relay that strips links);
+  the panel then says to paste the link into the platform thread.
+- **Reminder, 72 hours out.** `email-send` calls `queue_arrival_reminders(ARRIVAL_REMINDER_TO)` every
+  loop. For each `confirmed`, non-block reservation whose arrival (check-in date +
+  `house_rules.checkIn.start`, Pacific; 15:00 if unparseable) is 72 hours away or less and not
+  yet past, it queues **one** `owner_arrival_reminder` (unique index). It either links to the CRM
+  reservation (guest has an address: press the button) or carries a ready-to-paste message (no
+  address). **`ARRIVAL_REMINDER_TO` is set in `.env` (not in git)**; empty turns reminders off.
+  As of 2026-11-30, 8 of the 9 upcoming stays are Airbnb with no address, so most reminders are
+  the paste kind.
 
-Once per reservation and kind, enforced by a unique index; to resend, delete or re-queue the row.
-A booking made inside the window is mailed on the next loop. Tested 2026-11-23 inside a
-rolled-back transaction (window edges, re-run, relay routing, cancelled skipped, Pacific time);
-not yet exercised end to end through Graph.
+Tested 2026-11-30 inside a rolled-back transaction: window edge (a stay 5 days out skipped),
+reminders once only, empty recipient is a no-op, repeat guest sends allowed, mailable rules.
+Templates rendered. **Not yet clicked in the CRM UI** (needs a Microsoft sign-in), and no reminder
+has gone out for real yet; the first is due 2026-12-13 for the Dec 16 House stay.
 
 ---
 
