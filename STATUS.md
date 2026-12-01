@@ -799,8 +799,14 @@ Server instructions now state the exclusion constraint and the winter road const
    With `--ignore-all-space` there are none left. A `.gitattributes` with `* text=auto eol=lf`
    plus one renormalize commit churns every file once and then never again. Files committed on
    2026-08-25 are already LF.
-7. **Automated offsite database backup.** No offsite exists. Either a Task Scheduler `pg_dump` +
-   `rclone`, or a dedicated `wcl-backup` compose service.
+7. **~~Automated offsite database backup~~ -- done 2026-11-30.** Windows scheduled task
+   **"Wolf Creek Lodge weekly backup"**, Sundays 20:00 (runs at next chance if the laptop was
+   off), as the signed-in user. It runs `weekly-backup.ps1`: `backup-wcl-assets.ps1` to
+   `C:\wcl-assets` and to `OneDrive\wcl-assets` (secrets included, the owner's call 2026-09-30,
+   superseding the `-SkipSecrets` advice in item 2), then a fresh `pg_dump -Fc` checked for table
+   data and copied to OneDrive. Never deletes anything. Log: `C:\wcl-assets\backup.log`; a
+   failed step makes the task's last result non-zero. Re-register with
+   `register-weekly-backup.ps1`. First run 2026-11-30 17:27, all three steps OK.
 8. **Blog infrastructure.** There is no posts table and no `/blog` route, so the PRD's personality
    agents (the Powder Hound for winter) have nowhere to publish. `/winter` carries the seasonal
    content in the meantime.
