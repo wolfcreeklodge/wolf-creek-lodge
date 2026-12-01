@@ -1,12 +1,141 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import EmailList from '../components/EmailList';
+import ConfirmDialog from '../components/ConfirmDialog';
+import { useToast } from '../components/Toast';
+
+const ARRIVAL_KIND_LABEL = {
+  arrival_details: 'Arrival email to guest',
+  owner_arrival_reminder: 'Reminder to you',
+  owner_arrival_manual: 'Paste-in notice to you',
+};
+
+// Send the guest their private /arrival/{token} link. Manual on purpose; a
+// reminder arrives 72 hours before check-in (database/12-arrival-manual.sql).
+function ArrivalPanel({ reservation, onChanged }) {
+  const toast = useToast();
+  const [sending, setSending] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const a = reservation.arrival;
+  if (!a) return null;
+
+  const guestSends = a.history.filter((h) => h.kind === 'arrival_details');
+  const alreadySent = guestSends.length > 0;
+
+  async function send() {
+    setConfirmOpen(false);
+    setSending(true);
+    try {
+      const res = await fetch(`/api/reservations/${reservation.id}/arrival-email`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not queue the email');
+      toast.success(`Arrival email queued to ${data.to_email}. It goes out within a minute.`);
+      onChanged();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(a.url);
+      toast.success('Arrival link copied.');
+    } catch {
+      toast.error('Could not copy. Select the link and copy it by hand.');
+    }
+  }
+
+  return (
+    <div className="bg-white rounded-lg shadow-sm border border-wheat/30 p-6 mb-6">
+      <div className="flex items-start justify-between gap-4 mb-3">
+        <div>
+          <h2 className="text-lg font-display font-bold text-timber">Arrival details</h2>
+          <p className="text-sm text-rawhide mt-1">
+            The private page with the address, the last-mile directions and the map.
+          </p>
+        </div>
+        {a.sendable && a.mailable && (
+          <button
+            onClick={() => (alreadySent ? setConfirmOpen(true) : send())}
+            disabled={sending}
+            className="shrink-0 bg-creek text-white hover:bg-pine rounded-lg px-4 py-2 font-semibold disabled:opacity-50"
+          >
+            {sending ? 'Queuing...' : alreadySent ? 'Send again' : 'Send arrival email'}
+          </button>
+        )}
+      </div>
+
+      {!a.sendable ? (
+        <p className="text-sm text-rawhide">
+          This reservation is {reservation.status.replace('_', ' ')}, so its arrival page is closed.
+        </p>
+      ) : (
+        <>
+          {!a.mailable && (
+            <p className="text-sm text-timber mb-3">
+              {reservation.guest_email
+                ? 'The guest only has a booking-platform relay address, which strips links.'
+                : 'The guest has no email address on file.'}{' '}
+              Copy the link into the {reservation.booking_channel} message thread instead.
+            </p>
+          )}
+          <div className="flex items-center gap-2">
+            <input
+              readOnly
+              value={a.url || ''}
+              onFocus={(e) => e.target.select()}
+              className="flex-1 min-w-0 text-sm bg-snow border border-wheat/40 rounded px-3 py-2 text-timber"
+            />
+            <button
+              onClick={copyLink}
+              className="shrink-0 bg-parchment text-timber border border-wheat hover:bg-wheat rounded-lg px-3 py-2 text-sm font-semibold"
+            >
+              Copy link
+            </button>
+          </div>
+        </>
+      )}
+
+      {a.history.length > 0 && (
+        <ul className="mt-4 text-sm divide-y divide-wheat/20">
+          {a.history.map((h) => (
+            <li key={h.id} className="py-2 flex justify-between gap-4">
+              <span className="text-timber">
+                {ARRIVAL_KIND_LABEL[h.kind] || h.kind}
+                <span className="text-rawhide"> to {h.to_email}</span>
+              </span>
+              <span className={h.status === 'failed' ? 'text-red-600' : 'text-rawhide'}>
+                {h.status} {new Date(h.sent_at || h.created_at).toLocaleString()}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={send}
+        title="Send the arrival email again?"
+        message={`The guest was already sent this ${guestSends.length === 1 ? 'once' : `${guestSends.length} times`}. Send another copy?`}
+        confirmLabel="Send again"
+        variant="warning"
+      />
+    </div>
+  );
+}
 
 export default function ReservationDetail() {
   const { id } = useParams();
   const [reservation, setReservation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     fetch(`/api/reservations/${id}`, { credentials: 'include' })
@@ -22,7 +151,7 @@ export default function ReservationDetail() {
         setError(err.message);
         setLoading(false);
       });
-  }, [id]);
+  }, [id, reloadKey]);
 
   if (loading) {
     return (
@@ -119,6 +248,8 @@ export default function ReservationDetail() {
           </div>
         )}
       </div>
+
+      <ArrivalPanel reservation={r} onChanged={() => setReloadKey((k) => k + 1)} />
 
       {/* Payments */}
       <h2 className="text-lg font-display font-bold text-timber mb-3">Payments</h2>

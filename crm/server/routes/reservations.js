@@ -3,6 +3,78 @@ import pool from '../db.js';
 
 const router = Router();
 
+const SITE_URL = process.env.SITE_URL || 'https://wolfcreeklodge.us';
+
+// Arrival details for one reservation: the private link, whether the guest
+// can be emailed it (arrival_email_mailable(), database/12-arrival-manual.sql),
+// and every arrival email and reminder already queued for it.
+async function arrivalInfo(r) {
+  const { rows: mailRows } = await pool.query(
+    'SELECT arrival_email_mailable($1) AS mailable', [r.guest_email]
+  );
+  const { rows: history } = await pool.query(
+    `SELECT id, kind, to_email, status, created_at, sent_at, last_error
+       FROM outbound_emails
+      WHERE reservation_id = $1
+        AND kind IN ('arrival_details', 'owner_arrival_reminder', 'owner_arrival_manual')
+      ORDER BY created_at DESC`,
+    [r.id]
+  );
+  return {
+    url: r.arrival_token ? `${SITE_URL}/arrival/${r.arrival_token}` : null,
+    mailable: Boolean(mailRows[0]?.mailable),
+    // Arrival pages 404 for these, so sending one would mail a dead link.
+    sendable: Boolean(r.arrival_token) && !r.is_calendar_block &&
+      !['cancelled', 'no_show'].includes(r.status),
+    history,
+  };
+}
+
+// POST /api/reservations/:id/arrival-email
+// Queues the arrival_details email to the guest. Manual on purpose: the
+// owner decides when. Pressing it again sends again; the page confirms
+// before doing that.
+router.post('/:id/arrival-email', async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT r.id, r.status, r.is_calendar_block, r.arrival_token, r.guest_id,
+              g.email AS guest_email, arrival_email_mailable(g.email) AS mailable
+         FROM reservations r
+         JOIN guests g ON g.id = r.guest_id
+        WHERE r.id = $1`,
+      [req.params.id]
+    );
+    const r = rows[0];
+    if (!r) return res.status(404).json({ error: 'Reservation not found' });
+    if (r.is_calendar_block || ['cancelled', 'no_show'].includes(r.status) || !r.arrival_token) {
+      return res.status(409).json({ error: 'This reservation has no live arrival page, so there is nothing to send.' });
+    }
+    if (!r.mailable) {
+      return res.status(409).json({
+        error: 'The guest has no email address the link can reach. Copy the link into the booking platform thread instead.',
+      });
+    }
+
+    const { rows: queued } = await pool.query(
+      `INSERT INTO outbound_emails (kind, to_email, guest_id, reservation_id, payload)
+       VALUES ('arrival_details', $1, $2, $3, arrival_payload($3))
+       RETURNING id, kind, to_email, status, created_at`,
+      [r.guest_email.trim(), r.guest_id, r.id]
+    );
+
+    await pool.query(
+      `INSERT INTO activity_log (user_email, entity_type, entity_id, action, diff)
+       VALUES ($1, 'reservation', $2, 'arrival_email_queued', $3)`,
+      [req.user.email, r.id, JSON.stringify({ outbound_email_id: queued[0].id })]
+    );
+
+    res.status(201).json(queued[0]);
+  } catch (err) {
+    console.error('POST /api/reservations/:id/arrival-email error:', err);
+    res.status(500).json({ error: 'Failed to queue the arrival email' });
+  }
+});
+
 // GET /api/reservations
 router.get('/', async (req, res) => {
   try {
@@ -217,6 +289,7 @@ router.get('/:id', async (req, res) => {
       'SELECT * FROM payments WHERE reservation_id = $1 ORDER BY paid_at DESC', [req.params.id]
     );
     reservation.payments = payments;
+    reservation.arrival = await arrivalInfo(reservation);
 
     res.json(reservation);
   } catch (err) {

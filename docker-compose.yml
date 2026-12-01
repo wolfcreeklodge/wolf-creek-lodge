@@ -96,6 +96,8 @@ services:
       # Must match email-sync's MAILBOX_EMAIL below.
       MAILBOX_EMAIL: ${MAILBOX_EMAIL:-wolfcreeklodge@outlook.com}
       DEV_BYPASS_AUTH: ${DEV_BYPASS_AUTH:-false}
+      # Builds the /arrival/{token} link shown on the reservation page.
+      SITE_URL: ${SITE_URL:-https://wolfcreeklodge.us}
     depends_on:
       database:
         condition: service_healthy
@@ -153,10 +155,11 @@ services:
       SITE_URL: ${SITE_URL:-https://wolfcreeklodge.us}
       CRM_URL: ${CRM_URL:-https://crm.wolfcreeklodge.us}
       POSTAL_ADDRESS: ${POSTAL_ADDRESS:-17 Lucky Louie Rd, Winthrop, WA 98862}
-      # Queue the /arrival/{token} link 48 hours before check-in, via
-      # queue_arrival_emails() in database/10-arrival-emails.sql. Guests with
-      # no usable address (Airbnb, Vrbo) produce a mail to the owner instead.
-      ARRIVAL_EMAILS_ENABLED: ${ARRIVAL_EMAILS_ENABLED:-false}
+      # Who gets the "send the arrival details" reminder 72 hours before each
+      # check-in (queue_arrival_reminders() in database/12-arrival-manual.sql).
+      # Set in .env; empty means no reminders. The guest email itself is sent
+      # by hand from the CRM reservation page.
+      ARRIVAL_REMINDER_TO: ${ARRIVAL_REMINDER_TO:-}
     depends_on:
       database:
         condition: service_healthy

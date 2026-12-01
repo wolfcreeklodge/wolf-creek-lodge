@@ -300,6 +300,65 @@ const templates = {
     };
   },
 
+  // To the owner, 72 hours before check-in (queue_arrival_reminders(),
+  // database/12-arrival-manual.sql). Tells them which way to send the
+  // arrival details: the CRM button, or a paste into the platform thread.
+  owner_arrival_reminder(p, ctx) {
+    const link = `${ctx.siteUrl}/arrival/${p.arrivalToken}`;
+    const crmLink = `${ctx.crmUrl}/reservations/${p.reservationId}`;
+    const who = p.guestName || 'A guest';
+    const channel = p.channel ? p.channel.charAt(0).toUpperCase() + p.channel.slice(1) : 'the booking channel';
+    const subject = `[ARRIVAL] ${who} checks in ${formatDate(p.checkIn)}: send the arrival details`;
+    const lead = `${who} checks in to ${p.propertyTitle} on ${formatDate(p.checkIn)}, from ${p.checkInTime}.`;
+    const rows = [
+      ['Guest', p.guestName],
+      ['Where', p.propertyTitle],
+      ['When', formatStay(p)],
+      ['Channel', channel],
+      ['Confirmation', p.channelCode],
+      ['Arrival page', link],
+    ];
+    const footerHtml = 'Sent by the arrival reminder. Each reservation gets this once, 72 hours before check-in.';
+
+    if (p.mailable) {
+      const intro = `${lead}\n\nThe guest has an email address on file. Open the reservation in the CRM and press "Send arrival email".`;
+      return {
+        subject,
+        text: `${intro}\n\n${crmLink}\n\n${detailsText(rows)}`,
+        html: layout({
+          bodyHtml:
+            paragraphsToHtml(intro) +
+            `<p style="margin:4px 0 18px"><a href="${esc(crmLink)}" style="display:inline-block;background:${COLORS.creekDark};color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:6px">Open the reservation</a></p>` +
+            detailsTable(rows),
+          footerHtml,
+        }),
+      };
+    }
+
+    const article = /^[aeiou]/i.test(channel) ? 'an' : 'a';
+    const why = p.hasRelayOnly
+      ? `The only address on file is ${article} ${channel} relay, which strips links, so it cannot be emailed.`
+      : 'There is no email address on file, so it cannot be emailed.';
+    const intro = `${lead} ${why}\n\nPaste this into the ${channel} message thread:`;
+    const firstName = p.firstName || (p.guestName ? p.guestName.split(' ')[0] : '');
+    const paste =
+      `Hi${firstName ? ' ' + firstName : ''}! Here are your arrival details with the address, ` +
+      `last-mile directions and a map: ${link} . Please open it before you lose signal on the way in. ` +
+      `Check-in is from ${p.checkInTime}. Safe travels!`;
+    return {
+      subject,
+      text: `${intro}\n\n${paste}\n\n${detailsText(rows)}\n\nCRM: ${crmLink}`,
+      html: layout({
+        bodyHtml:
+          paragraphsToHtml(intro) +
+          `<p style="margin:0 0 16px;padding:12px 14px;background:${COLORS.snow};border-left:3px solid ${COLORS.rawhide};font-family:Arial,Helvetica,sans-serif">${esc(paste)}</p>` +
+          detailsTable(rows) +
+          `<p style="margin:0"><a href="${esc(crmLink)}" style="color:${COLORS.creekDark}">Open the reservation in the CRM</a></p>`,
+        footerHtml,
+      }),
+    };
+  },
+
   dates_available(p, ctx) {
     const subject = `Good news: ${p.propertyTitle} is open for ${formatDate(p.checkIn)}`;
     const intro =
