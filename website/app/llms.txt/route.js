@@ -192,6 +192,9 @@ export async function GET() {
   lines.push('  via I-90 or US 2. Do not quote a summer drive time for a winter stay.');
   lines.push('- The heated community pool is seasonal (Memorial Day to Labor Day). The hot tub');
   lines.push('  is year round. Do not promise the pool for a winter booking.');
+  lines.push('- EV charging: a 240V NEMA 14-50 outlet (Level 2) at the parking, free, for guests');
+  lines.push('  of all three properties. No cable is provided; guests bring their own mobile');
+  lines.push('  connector with a 14-50 plug. There is no public fast charger at the house.');
   lines.push('');
 
   lines.push('## Please do not');

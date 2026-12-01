@@ -48,6 +48,7 @@ function HighlightIcon({ icon }) {
     location: '\u{1F4CD}',
     workspace: '\u{1F4BB}',
     superhost: '\u2B50',
+    ev: '\u26A1',
   };
   return <span>{icons[icon] || '\u2728'}</span>;
 }

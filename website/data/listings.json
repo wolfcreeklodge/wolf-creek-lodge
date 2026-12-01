@@ -61,9 +61,10 @@
       "highlights": [
         { "icon": "self-checkin", "title": "Self check-in", "description": "Check yourself in with the lockbox." },
         { "icon": "spacious", "title": "Extra spacious", "description": "Guests love this home's spaciousness for a comfortable stay." },
-        { "icon": "location", "title": "Unbeatable location", "description": "100% of guests in the past year gave this location a 5-star rating." }
+        { "icon": "location", "title": "Unbeatable location", "description": "100% of guests in the past year gave this location a 5-star rating." },
+        { "icon": "ev", "title": "EV charging", "description": "A 240V NEMA 14-50 outlet by the parking, free for guests. Bring your car's mobile connector." }
       ],
-      "amenities": ["Air conditioning","Backyard","Bathtub","BBQ grill","Bed linens (cotton)","Blender","Board games","Coffee maker","Cooking basics","Dedicated workspace (private)","Dining table (8 spaces)","Dishwasher","Dryer","Ethernet connection","Fire pit","Free parking","Freezer","Hair dryer","Heating (radiant + split ductless)","Hot tub (shared)","Indoor fireplace (electric)","Iron","Kitchen (full)","Microwave","Outdoor dining area","Patio or balcony","Pool (shared, seasonal)","Private entrance","Refrigerator","Rice maker","Room-darkening shades","Ski-in/Ski-out","Sound system","Stove","TV","Washer","Wifi","Wine glasses"],
+      "amenities": ["Air conditioning","Backyard","Bathtub","BBQ grill","Bed linens (cotton)","Blender","Board games","Coffee maker","Cooking basics","Dedicated workspace (private)","Dining table (8 spaces)","Dishwasher","Dryer","EV charging (NEMA 14-50 outlet, bring your cable)","Ethernet connection","Fire pit","Free parking","Freezer","Hair dryer","Heating (radiant + split ductless)","Hot tub (shared)","Indoor fireplace (electric)","Iron","Kitchen (full)","Microwave","Outdoor dining area","Patio or balcony","Pool (shared, seasonal)","Private entrance","Refrigerator","Rice maker","Room-darkening shades","Ski-in/Ski-out","Sound system","Stove","TV","Washer","Wifi","Wine glasses"],
       "houseRules": {
         "checkIn": { "start": "3:00 PM", "end": "Flexible" },
         "checkOut": "11:00 AM",
@@ -109,9 +110,10 @@
       "highlights": [
         { "icon": "self-checkin", "title": "Self check-in", "description": "Check yourself in with the lockbox." },
         { "icon": "location", "title": "Beautiful area", "description": "Guests love this home's scenic location." },
-        { "icon": "workspace", "title": "Dedicated workspace", "description": "A common area with wifi that's well-suited for working." }
+        { "icon": "workspace", "title": "Dedicated workspace", "description": "A common area with wifi that's well-suited for working." },
+        { "icon": "ev", "title": "EV charging", "description": "A 240V NEMA 14-50 outlet by the parking, free for guests. Bring your car's mobile connector." }
       ],
-      "amenities": ["Air conditioning","Backyard","BBQ grill","Bed linens (cotton)","Coffee maker (drip)","Dedicated workspace","Dining table (4 spaces)","Dishwasher","Free parking","Heating (split ductless)","Hot tub (shared, year-round)","Kitchen (kitchenette)","Long term stays allowed","Microwave","Outdoor dining area","Patio or balcony (private)","Pool (shared, seasonal)","Private entrance","Refrigerator","Resort access","Ski-in/Ski-out","Sound system (LG, Bluetooth)","Sun loungers","TV (HD, 100-inch projector)","Wifi"],
+      "amenities": ["Air conditioning","Backyard","BBQ grill","Bed linens (cotton)","Coffee maker (drip)","Dedicated workspace","Dining table (4 spaces)","Dishwasher","EV charging (NEMA 14-50 outlet, bring your cable)","Free parking","Heating (split ductless)","Hot tub (shared, year-round)","Kitchen (kitchenette)","Long term stays allowed","Microwave","Outdoor dining area","Patio or balcony (private)","Pool (shared, seasonal)","Private entrance","Refrigerator","Resort access","Ski-in/Ski-out","Sound system (LG, Bluetooth)","Sun loungers","TV (HD, 100-inch projector)","Wifi"],
       "houseRules": {
         "checkIn": { "start": "3:00 PM", "end": "Flexible" },
         "checkOut": "11:00 AM",
@@ -159,9 +161,10 @@
       "reviews": { "rating": 5.0, "count": 4, "guestFavorite": false },
       "highlights": [
         { "icon": "self-checkin", "title": "Self check-in", "description": "Check yourself in with the lockbox." },
-        { "icon": "superhost", "title": "Bo is a Superhost", "description": "Superhosts are experienced, highly rated Hosts." }
+        { "icon": "superhost", "title": "Bo is a Superhost", "description": "Superhosts are experienced, highly rated Hosts." },
+        { "icon": "ev", "title": "EV charging", "description": "A 240V NEMA 14-50 outlet by the parking, free for guests. Bring your car's mobile connector." }
       ],
-      "amenities": ["Air conditioning","Backyard","Bathtub","BBQ grill","Bed linens","Blender","Board games","Coffee maker","Cooking basics","Dedicated workspace","Dining table","Dishwasher","Dryer","Ethernet connection","Fire pit","Free parking","Freezer","Hair dryer","Heating","Hot tub","Indoor fireplace","Iron","Kitchen (full)","Microwave","Outdoor dining area","Patio or balcony","Pool","Private entrance","Refrigerator","Rice maker","Room-darkening shades","Ski-in/Ski-out","Sound system","Stove","TV","Washer","Wifi","Wine glasses"],
+      "amenities": ["Air conditioning","Backyard","Bathtub","BBQ grill","Bed linens","Blender","Board games","Coffee maker","Cooking basics","Dedicated workspace","Dining table","Dishwasher","Dryer","EV charging (NEMA 14-50 outlet, bring your cable)","Ethernet connection","Fire pit","Free parking","Freezer","Hair dryer","Heating","Hot tub","Indoor fireplace","Iron","Kitchen (full)","Microwave","Outdoor dining area","Patio or balcony","Pool","Private entrance","Refrigerator","Rice maker","Room-darkening shades","Ski-in/Ski-out","Sound system","Stove","TV","Washer","Wifi","Wine glasses"],
       "houseRules": {
         "checkIn": { "start": "3:00 PM", "end": "Flexible" },
         "checkOut": "11:00 AM",
