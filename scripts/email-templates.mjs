@@ -218,6 +218,88 @@ const templates = {
     };
   },
 
+  // Queued by queue_arrival_emails() (database/10-arrival-emails.sql) 48
+  // hours before check-in. The link is the private directions page; the
+  // address itself is deliberately not in the mail body, only the link.
+  arrival_details(p, ctx) {
+    const link = `${ctx.siteUrl}/arrival/${p.arrivalToken}`;
+    const subject = `Your arrival details: ${p.propertyTitle}, ${formatDate(p.checkIn)}`;
+    const name = p.firstName ? `Hi ${p.firstName},` : 'Hi,';
+    const intro =
+      `${name}\n\nYou are almost here. Your stay at ${p.propertyTitle} starts ` +
+      `${formatDate(p.checkIn)}, and check-in is from ${p.checkInTime}.\n\n` +
+      `The page below has the address, the last-mile directions and a map. Mapping apps get you ` +
+      `close but not all the way, so please open it before you lose signal on the way in. ` +
+      `The link is just for your group; please do not post it.`;
+    const outro = 'Safe travels. If anything comes up on the road, reply to this email.';
+    const rows = [
+      ['Where', p.propertyTitle],
+      ['When', formatStay(p)],
+      ['Check-in', p.checkInTime ? `from ${p.checkInTime}` : null],
+      ['Check-out', p.checkOutTime ? `by ${p.checkOutTime}` : null],
+      ['Guests', p.numGuests],
+    ];
+    const footerText =
+      `You are getting this because you have a confirmed stay at Wolfcreek Lodge. Reply to this email to reach Bo.\n` +
+      `Wolfcreek Lodge - ${ctx.postalAddress}`;
+    const footerHtml =
+      `You are getting this because you have a confirmed stay at Wolfcreek Lodge. Reply to this email to reach Bo.<br>` +
+      `Wolfcreek Lodge &middot; ${esc(ctx.postalAddress)}`;
+    return {
+      subject,
+      text:
+        `${intro}\n\nYour arrival page: ${link}\n\n${detailsText(rows)}\n\n${outro}\n\nBo\nWolfcreek Lodge\n\n--\n${footerText}`,
+      html: layout({
+        bodyHtml:
+          paragraphsToHtml(intro) +
+          `<p style="margin:4px 0 18px"><a href="${esc(link)}" style="display:inline-block;background:${COLORS.creekDark};color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:6px">Open your arrival page</a></p>` +
+          detailsTable(rows) +
+          paragraphsToHtml(outro) +
+          '<p style="margin:0">Bo<br>Wolfcreek Lodge</p>',
+        footerHtml,
+      }),
+    };
+  },
+
+  // To Bo, when the guest has no address we can mail (Airbnb and Vrbo
+  // guests). The same link, ready to paste into the platform's thread.
+  owner_arrival_manual(p, ctx) {
+    const link = `${ctx.siteUrl}/arrival/${p.arrivalToken}`;
+    const who = p.guestName || 'A guest';
+    const channel = p.channel ? p.channel.charAt(0).toUpperCase() + p.channel.slice(1) : 'the booking channel';
+    const subject = `[ARRIVAL] Send ${who} their directions: ${p.propertyTitle}, ${formatDate(p.checkIn)}`;
+    const article = /^[aeiou]/i.test(channel) ? 'an' : 'a';
+    const why = p.hasRelayOnly
+      ? `The only address on file is ${article} ${channel} relay, which strips links, so it was not emailed.`
+      : 'There is no email address on file, so it was not emailed.';
+    const intro =
+      `${who} checks in to ${p.propertyTitle} on ${formatDate(p.checkIn)}, from ${p.checkInTime}. ${why}\n\n` +
+      `Paste this into the ${channel} message thread:`;
+    const paste =
+      `Hi${p.guestName ? ' ' + p.guestName.split(' ')[0] : ''}! Here are your arrival details with the address, ` +
+      `last-mile directions and a map: ${link} . Please open it before you lose signal on the way in. ` +
+      `Check-in is from ${p.checkInTime}. Safe travels!`;
+    const rows = [
+      ['Guest', p.guestName],
+      ['Where', p.propertyTitle],
+      ['When', formatStay(p)],
+      ['Channel', channel],
+      ['Confirmation', p.channelCode],
+      ['Link', link],
+    ];
+    return {
+      subject,
+      text: `${intro}\n\n${paste}\n\n${detailsText(rows)}`,
+      html: layout({
+        bodyHtml:
+          paragraphsToHtml(intro) +
+          `<p style="margin:0 0 16px;padding:12px 14px;background:${COLORS.snow};border-left:3px solid ${COLORS.rawhide};font-family:Arial,Helvetica,sans-serif">${esc(paste)}</p>` +
+          detailsTable(rows),
+        footerHtml: 'Sent by the arrival scheduler. Each reservation gets this once.',
+      }),
+    };
+  },
+
   dates_available(p, ctx) {
     const subject = `Good news: ${p.propertyTitle} is open for ${formatDate(p.checkIn)}`;
     const intro =
