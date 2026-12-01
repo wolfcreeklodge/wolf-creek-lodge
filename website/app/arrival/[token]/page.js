@@ -107,6 +107,10 @@ export default async function ArrivalPage({ params }) {
           <div className="arrival-fact">
             <h3>Parking</h3>
             <p>Park on the gravel apron by the house. There is room for several vehicles.</p>
+            <p>
+              Driving electric? There is a 240V <strong>NEMA 14-50</strong> outlet for charging,
+              free to use. Bring your car&rsquo;s mobile connector; no cable is left at the outlet.
+            </p>
           </div>
           <div className="arrival-fact">
             <h3>Garbage</h3>

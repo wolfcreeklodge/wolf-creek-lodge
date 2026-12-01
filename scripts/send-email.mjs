@@ -46,6 +46,7 @@ const {
   SITE_URL = 'https://wolfcreeklodge.us',
   CRM_URL = 'https://crm.wolfcreeklodge.us',
   POSTAL_ADDRESS = '17 Lucky Louie Rd, Winthrop, WA 98862',
+  ARRIVAL_EMAILS_ENABLED = 'false',
 } = process.env;
 
 // Per run. At one run every 30 seconds that is 40 a minute -- plenty for a
@@ -309,6 +310,19 @@ async function main() {
 
   const pool = new pg.Pool({ connectionString: DATABASE_URL, max: 2 });
   try {
+    // Arrival links, 48 hours out. The rule lives in SQL
+    // (database/10-arrival-emails.sql) so it is one statement and can be
+    // run by hand; this only calls it. Off unless switched on, because it
+    // writes to real guests. A failure here never stops the outbox draining.
+    if (ARRIVAL_EMAILS_ENABLED === 'true') {
+      try {
+        const { rows } = await pool.query('SELECT queue_arrival_emails() AS n');
+        if (rows[0].n) console.log(`  queued ${rows[0].n} arrival email(s)`);
+      } catch (err) {
+        console.error(`queue_arrival_emails failed: ${err.message}`);
+      }
+    }
+
     let limit = BATCH;
     if (EMAIL_PROVIDER === 'graph') {
       // Only talk to Microsoft when there is something to send.
