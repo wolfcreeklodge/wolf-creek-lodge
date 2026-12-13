@@ -136,7 +136,7 @@ export default async function Home() {
           <Link href="#properties" className="btn btn--primary btn--large">
             Explore Properties
           </Link>
-          <Link href="/contact" className="btn btn--secondary btn--large" style={{ borderColor: 'rgba(255,255,255,0.4)', color: '#fff' }}>
+          <Link href="/contact" className="btn btn--secondary btn--large">
             Get in Touch
           </Link>
         </div>

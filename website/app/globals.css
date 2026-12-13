@@ -1916,6 +1916,17 @@ h1, h2, h3, h4 {
   border: 1px solid rgba(250, 247, 242, 0.2);
 }
 
+.hero--photo .btn--secondary {
+  color: var(--color-snow);
+  border-color: var(--color-wheat);
+}
+
+/* The base :hover already fills with creek and flips the text; only the ring
+   needs to follow, or a wheat outline lingers around the filled button. */
+.hero--photo .btn--secondary:hover {
+  border-color: var(--color-creek);
+}
+
 .hero--photo.hero--compact {
   min-height: 50vh;
   padding: 6rem 2rem 4rem;
@@ -2905,10 +2916,10 @@ h1, h2, h3, h4 {
 
 /* Sits above the brand in the hero and names the season the visitor is
    looking at, so the photograph is not the only thing saying so.
-   Uses accent-hover, not accent: .photo-hero has no CSS of its own (the
-   component is a post-disk-loss stub and its styles never came back), so this
-   renders on the page ground rather than over the image. Gold and ember on
-   near-white would not carry 0.78rem uppercase text. */
+   Over a photo hero the scrim is dark, so .hero--photo .hero-kicker below
+   switches it to wheat. Without a photo it sits on the page ground, hence
+   accent-hover: gold and ember on near-white would not carry 0.78rem
+   uppercase text. */
 .hero-kicker {
   font-size: 0.78rem;
   font-weight: 700;
@@ -2917,6 +2928,10 @@ h1, h2, h3, h4 {
   color: var(--color-accent-hover);
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
+}
+
+.hero--photo .hero-kicker {
+  color: var(--color-wheat);
 }
 
 /* Four cards, one per season, the chosen one first and expanded. Wider
