@@ -12,6 +12,7 @@ import PhotoHero from './components/PhotoHero';
 import FullBleedImage from './components/FullBleedImage';
 import { GallerySection } from './components/PhotoGallery';
 import StructuredData from './components/StructuredData';
+import LastMinuteBanner from './components/LastMinuteBanner';
 import { getRateCalendar, toDisplayRate } from '../lib/pricing.js';
 
 export const dynamic = 'force-dynamic';
@@ -141,6 +142,9 @@ export default async function Home() {
           </Link>
         </div>
       </PhotoHero>
+
+      {/* Renders nothing unless a last-minute opening is live; see the component. */}
+      <LastMinuteBanner />
 
       {/* Season band. Was hardcoded to winter and carried a note to swap it
           after the thaw; it now follows the chosen season and needs no
