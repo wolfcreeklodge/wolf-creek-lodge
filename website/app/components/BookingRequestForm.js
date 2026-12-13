@@ -49,6 +49,21 @@ export default function BookingRequestForm({ properties, defaultPropertyId, cont
   const today = useMemo(todayLocal, []);
   const property = properties.find((p) => p.id === propertyId);
 
+  // Prefill from the URL, so a link can open the form on specific dates, e.g.
+  // /listings/wolf-creek-lodge?checkIn=2026-12-20&checkOut=2026-12-26#request-dates
+  // Read once on mount, client side, so the listing page stays statically
+  // renderable. Anything malformed or in the past is ignored, not corrected.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const inParam = params.get('checkIn');
+    const outParam = params.get('checkOut');
+    const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+    if (isDate(inParam) && isDate(outParam) && inParam >= today && outParam > inParam) {
+      setCheckIn(inParam);
+      setCheckOut(outParam);
+    }
+  }, [today]);
+
   // Keep check-out after check-in when the guest moves check-in forward.
   useEffect(() => {
     if (checkIn && checkOut && checkOut <= checkIn) setCheckOut('');
